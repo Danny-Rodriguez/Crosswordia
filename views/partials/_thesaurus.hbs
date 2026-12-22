@@ -2,8 +2,9 @@
   <h1>Thesaurus</h1>
   <form id="word-form">
     <label for="word">Input a Word</label>
-    <input id="word" type="text" onSubmit="return false;" />
-    <button id="dictSubmit" type="button" class="btn btn-primary w-100 my-2 button-18">Search</button>
+    <input id="word" type="text" required />
+    <button id="dictSubmit" type="submit" class="btn btn-primary w-100 my-2 button-18">Search</button>
   </form>
-  <ul id="listDict"></ul>
+  <p id="dictionary-status" class="mb-0" role="status"></p>
+  <ul id="listDict" hidden></ul>
 </div>

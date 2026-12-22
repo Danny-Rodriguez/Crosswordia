@@ -145,16 +145,19 @@ router.post("/crossword", ensureAuth, async (req, res) => {
 });
 
 router.post("/dictionary", async (req, res) => {
-  const word = JSON.stringify(req.body.word);
+  const word = req.body?.word;
+  if (typeof word !== "string" || !word.trim()) return res.sendStatus(400);
+
   const dictApi = process.env.DICTIONARYAPI_KEY;
   try {
-    await fetch(`https://www.dictionaryapi.com/api/v3/references/thesaurus/json/${word}?key=${dictApi}`)
-      .then(res => res.json())
-      .then(result => {
-        return res.json(result);
-      });
+    const response = await fetch(
+      `https://www.dictionaryapi.com/api/v3/references/thesaurus/json/${encodeURIComponent(word.trim())}?key=${dictApi}`
+    );
+    if (!response.ok) return res.sendStatus(502);
+    return res.json(await response.json());
   } catch (error) {
-    return console.error("/dictionary error: " + error);
+    console.error("/dictionary error:", error.code || error.name);
+    return res.sendStatus(502);
   }
 });
 

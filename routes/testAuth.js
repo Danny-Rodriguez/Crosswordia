@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const User = require("../.claude/worktrees/flamboyant-heisenberg-d9cd31/models/User");
-const Crossword = require("../.claude/worktrees/flamboyant-heisenberg-d9cd31/models/Crossword");
+const User = require("../models/User");
+const Crossword = require("../models/Crossword");
 
 const FIXTURE_GOOGLE_ID = "e2e-fixture-user";
 
@@ -11,6 +11,7 @@ router.post("/login", async (req, res) => {
     if (!user) {
       user = await User.create({
         googleId: FIXTURE_GOOGLE_ID,
+        email: "e2e@example.com",
         displayName: "E2E User",
         firstName: "E2E",
         lastName: "User",

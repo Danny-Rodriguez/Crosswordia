@@ -20,14 +20,25 @@ describe("Dictionary lookup", () => {
     cy.get("#listDict li").first().should("have.text", "happy")
   })
 
-  it("handles a /dictionary error gracefully without crashing the page", () => {
-    cy.intercept("POST", "/dictionary", { statusCode: 500, body: { error: "boom" } }).as("dictFail")
+  it("shows a lookup error and clears it after a successful retry", () => {
+    cy.intercept("POST", "/dictionary", { fixture: "dictionary-response.json" }).as("dict")
+    cy.intercept(
+      { method: "POST", pathname: "/dictionary", times: 1 },
+      { statusCode: 502 }
+    ).as("dictFail")
 
     cy.visit("/create")
     cy.contains(".sizeButtons button", "5x5").click()
-    cy.get("#word").type("nothing")
+    cy.get("#word").type("glad")
     cy.get("#dictSubmit").click()
     cy.wait("@dictFail")
-    cy.get("body").should("be.visible")
+    cy.get("#dictionary-status").should("be.visible")
+      .and("have.text", "Couldn't look up synonyms. Try again.")
+    cy.get("#listDict").should("not.be.visible")
+
+    cy.get("#word").type("{enter}")
+    cy.wait("@dict")
+    cy.get("#dictionary-status").should("be.empty")
+    cy.get("#listDict li").first().should("be.visible").and("have.text", "happy")
   })
 })
